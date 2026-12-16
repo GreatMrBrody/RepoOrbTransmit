@@ -1,0 +1,10 @@
+{
+  "name": "OrbTransmit",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/GreatMrBrody/RepoOrbTransmit",
+  "description": "Orbs stored in the MOBILE GRAVE carry over to the next level if the cart is in the truck when you leave. Sell them there.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2305",
+    "MrBrody-BetterCarts-0.1.0"
+  ]
+}

@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>OrbTransmit</AssemblyName>
+    <RootNamespace>OrbTransmit</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Local paths (development only, not part of the release) -->
+  <PropertyGroup>
+    <GamePath Condition="'$(GamePath)' == ''">C:\Data\Steam\steamapps\common\REPO</GamePath>
+    <GamePath Condition="!Exists('$(GamePath)') And Exists('C:\Program Files (x86)\Steam\steamapps\common\REPO')">C:\Program Files (x86)\Steam\steamapps\common\REPO</GamePath>
+    <ManagedPath>$(GamePath)\REPO_Data\Managed</ManagedPath>
+    <ProfilesPath>$(APPDATA)\Thunderstore Mod Manager\DataFolder\REPO\profiles</ProfilesPath>
+    <ProfilePath>$(ProfilesPath)\OrbTransmit-dev</ProfilePath>
+    <BepInExCore>$(ProfilePath)\BepInEx\core</BepInExCore>
+    <!-- Until the OrbTransmit-dev profile exists, compile against BepInEx of the BetterCarts profile -->
+    <BepInExCore Condition="!Exists('$(BepInExCore)')">$(ProfilesPath)\BetterCarts-dev\BepInEx\core</BepInExCore>
+    <PluginTarget>$(ProfilePath)\BepInEx\plugins\OrbTransmit</PluginTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(BepInExCore)\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExCore)\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(ManagedPath)\Assembly-CSharp.dll" Private="false" Publicize="true" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedPath)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedPath)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="PhotonUnityNetworking" HintPath="$(ManagedPath)\PhotonUnityNetworking.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Exposes the game's private/internal members at compile time (no reflection) -->
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.*" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- After build, copy the DLL to the test profile. Disable with -p:NoDeploy=true. -->
+  <Target Name="CopyToProfile" AfterTargets="Build" Condition="Exists('$(ProfilePath)') And '$(NoDeploy)' != 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginTarget)" />
+    <Message Importance="high" Text="OrbTransmit -> $(PluginTarget)" />
+  </Target>
+
+</Project>
